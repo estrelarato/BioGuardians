@@ -10,6 +10,13 @@ public class BossSARM : MonoBehaviour
     public Color corNormal = Color.white;
     public Color corBiofilme = new Color(1f, 0.85f, 0.2f, 1f);
 
+    [Header("Mutação (< 50% de Vida - Troca de Tipo)")]
+    public Color corMutada = new Color(0.35f, 1f, 0.35f, 1f);
+    [Tooltip("Valores > 1 = toma mais dano (fraqueza). Valores < 1 = toma menos dano (resistência).")]
+    public float resFagocitoMutada = 0.5f;
+    public float resEnzimaticoMutada = 1.5f;
+    private bool estaMutada = false;
+
     [Header("Passiva: Escudo de Biofilme")]
     public float intervaloBiofilme = 15f;
     public float duracaoBiofilme = 5f;
@@ -23,20 +30,24 @@ public class BossSARM : MonoBehaviour
     public float duracaoVisualNuvem = 1.2f;
     public int ordemCamadaNuvem = 12;
 
-    [Header("Ativa 2: Invocação de Inimigos (Spawn Periódico)")]
-    [Tooltip("Arraste o prefab do StAu ou outros inimigos que ele vai invocar")]
-    public GameObject[] prefabsInimigosSpawn;
-    public int quantidadePorSpawn = 3;
-    public float intervaloSpawnInimigos = 10f;
-    public float raioEspalhamento = 0.6f;
+    [Header("Ativa 2: Estrondo e Parasitas (50%, 40%, 30%, 20%, 10%)")]
+    [Tooltip("Arraste o Prefab do Parasita (com script Inimigo configurado com vida baixa e velocidade alta)")]
+    public GameObject prefabParasita;
+    public int parasitasPorOnda = 6;
+    public float forcaEstrondo = 4.5f;
+    public float duracaoEspalhamento = 0.4f;
+    public Color corOndaEstrondo = new Color(0.4f, 1f, 0.4f, 0.75f);
+
+    private readonly float[] gatilhosDeVida = { 0.50f, 0.40f, 0.30f, 0.20f, 0.10f };
+    private bool[] ondasJaDisparadas;
 
     private Inimigo inimigo;
     private float resFagocitoOriginal;
     private float resEnzimaticoOriginal;
+    private Vector3 escalaOriginal;
 
     private float timerBiofilme;
     private float timerToxina;
-    private float timerSpawn;
     private bool biofilmeAtivo = false;
 
     private static Sprite spriteNuvemCache;
@@ -46,6 +57,9 @@ public class BossSARM : MonoBehaviour
         inimigo = GetComponent<Inimigo>();
         if (spriteRenderer == null)
             spriteRenderer = GetComponentInChildren<SpriteRenderer>();
+
+        escalaOriginal = transform.localScale;
+        ondasJaDisparadas = new bool[gatilhosDeVida.Length];
     }
 
     void Start()
@@ -55,7 +69,6 @@ public class BossSARM : MonoBehaviour
 
         timerBiofilme = intervaloBiofilme * 0.5f;
         timerToxina = intervaloToxina;
-        timerSpawn = intervaloSpawnInimigos * 0.5f; // Faz o primeiro spawn mais cedo
 
         if (AudioManager.Instancia != null && musicaBoss != null)
         {
@@ -67,13 +80,8 @@ public class BossSARM : MonoBehaviour
     {
         if (inimigo.EstaMorto) return;
 
-        // 1. Spawn periódico de inimigos
-        timerSpawn -= Time.deltaTime;
-        if (timerSpawn <= 0f)
-        {
-            SpawnarInimigos();
-            timerSpawn = intervaloSpawnInimigos;
-        }
+        // 1. Verifica gatilhos de Mutação (< 50%) e das 5 ondas de Parasitas
+        VerificarMarcosDeVida();
 
         // 2. Escudo de Biofilme
         if (!biofilmeAtivo)
@@ -92,6 +100,135 @@ public class BossSARM : MonoBehaviour
             LiberarLeucocidina();
             timerToxina = intervaloToxina;
         }
+    }
+
+    private void VerificarMarcosDeVida()
+    {
+        if (inimigo.vidaMaxima <= 0f) return;
+
+        float porcentagemVida = inimigo.vidaAtual / inimigo.vidaMaxima;
+
+        // Mutação ao chegar em 50% ou menos
+        if (!estaMutada && porcentagemVida <= 0.50f)
+        {
+            AtivarMutacao();
+        }
+
+        // Dispara as 5 rodadas de parasitas (50%, 40%, 30%, 20%, 10%) sem pular nenhuma
+        for (int i = 0; i < gatilhosDeVida.Length; i++)
+        {
+            if (!ondasJaDisparadas[i] && porcentagemVida <= gatilhosDeVida[i])
+            {
+                ondasJaDisparadas[i] = true;
+                ExecutarEstrondoESpawnarParasitas();
+            }
+        }
+    }
+
+    private void AtivarMutacao()
+    {
+        estaMutada = true;
+
+        // Atualiza as referências base para que o Biofilme não desfaça a mutação ao acabar
+        corNormal = corMutada;
+        resFagocitoOriginal = resFagocitoMutada;
+        resEnzimaticoOriginal = resEnzimaticoMutada;
+
+        if (!biofilmeAtivo)
+        {
+            inimigo.resistenciaFagocito = resFagocitoMutada;
+            inimigo.resistenciaEnzimatico = resEnzimaticoMutada;
+
+            if (spriteRenderer != null)
+                spriteRenderer.color = corMutada;
+        }
+    }
+
+    private void ExecutarEstrondoESpawnarParasitas()
+    {
+        // Efeito visual do estrondo (pulso na escala + onda expansiva)
+        StopCoroutine(nameof(AnimarPulsoEstrondo));
+        StartCoroutine(nameof(AnimarPulsoEstrondo));
+        CriarVisualOndaEstrondo();
+
+        if (prefabParasita == null) return;
+
+        float passoAngulo = 360f / parasitasPorOnda;
+
+        for (int i = 0; i < parasitasPorOnda; i++)
+        {
+            float anguloGraus = (i * passoAngulo) + Random.Range(-15f, 15f);
+            float rad = anguloGraus * Mathf.Deg2Rad;
+            Vector2 direcao = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad)).normalized;
+
+            GameObject novoParasita = Instantiate(prefabParasita, transform.position, Quaternion.identity);
+
+            Inimigo scriptParasita = novoParasita.GetComponent<Inimigo>();
+            if (scriptParasita != null)
+            {
+                scriptParasita.DefinirCaminho(inimigo.pontosCaminho, inimigo.IndicePontoAtual);
+            }
+
+            ImpulsoParasita impulso = novoParasita.AddComponent<ImpulsoParasita>();
+            impulso.Iniciar(direcao * forcaEstrondo, duracaoEspalhamento);
+        }
+    }
+
+    private IEnumerator AnimarPulsoEstrondo()
+    {
+        transform.localScale = escalaOriginal * 1.25f;
+        float t = 0f;
+        while (t < 0.25f)
+        {
+            t += Time.deltaTime;
+            transform.localScale = Vector3.Lerp(escalaOriginal * 1.25f, escalaOriginal, t / 0.25f);
+            yield return null;
+        }
+        transform.localScale = escalaOriginal;
+    }
+
+    private void CriarVisualOndaEstrondo()
+    {
+        GameObject objOnda = new GameObject("OndaEstrondoSARM");
+        objOnda.transform.position = transform.position;
+
+        SpriteRenderer sr = objOnda.AddComponent<SpriteRenderer>();
+        sr.sprite = ObterSpriteNuvem();
+        sr.color = corOndaEstrondo;
+        sr.sortingOrder = ordemCamadaNuvem;
+
+        if (spriteRenderer != null)
+        {
+            sr.sortingLayerID = spriteRenderer.sortingLayerID;
+        }
+
+        StartCoroutine(AnimarOndaEstrondo(objOnda, sr));
+    }
+
+    private IEnumerator AnimarOndaEstrondo(GameObject objOnda, SpriteRenderer sr)
+    {
+        float diametroFinal = forcaEstrondo * 1.6f;
+        Vector3 escalaInicial = Vector3.one * 0.3f;
+        Vector3 escalaFinal = Vector3.one * diametroFinal;
+
+        float tempo = 0f;
+        float duracao = 0.35f;
+
+        while (tempo < duracao)
+        {
+            if (objOnda == null) yield break;
+
+            tempo += Time.deltaTime;
+            float t = tempo / duracao;
+
+            objOnda.transform.localScale = Vector3.Lerp(escalaInicial, escalaFinal, 1f - Mathf.Pow(1f - t, 3f));
+            float alpha = Mathf.Lerp(corOndaEstrondo.a, 0f, t);
+            sr.color = new Color(corOndaEstrondo.r, corOndaEstrondo.g, corOndaEstrondo.b, alpha);
+
+            yield return null;
+        }
+
+        if (objOnda != null) Destroy(objOnda);
     }
 
     private IEnumerator AtivarBiofilme()
@@ -141,26 +278,6 @@ public class BossSARM : MonoBehaviour
             if (eosinofila != null)
             {
                 StartCoroutine(AtordoarComponente(eosinofila, duracaoStunTropas));
-            }
-        }
-    }
-
-    private void SpawnarInimigos()
-    {
-        if (prefabsInimigosSpawn == null || prefabsInimigosSpawn.Length == 0) return;
-
-        for (int i = 0; i < quantidadePorSpawn; i++)
-        {
-            GameObject prefabEscolhido = prefabsInimigosSpawn[Random.Range(0, prefabsInimigosSpawn.Length)];
-            if (prefabEscolhido == null) continue;
-
-            Vector3 offset = (Vector3)(Random.insideUnitCircle * raioEspalhamento);
-            GameObject novoInimigo = Instantiate(prefabEscolhido, transform.position + offset, Quaternion.identity);
-
-            Inimigo scriptInimigo = novoInimigo.GetComponent<Inimigo>();
-            if (scriptInimigo != null)
-            {
-                scriptInimigo.DefinirCaminho(inimigo.pontosCaminho, inimigo.IndicePontoAtual);
             }
         }
     }

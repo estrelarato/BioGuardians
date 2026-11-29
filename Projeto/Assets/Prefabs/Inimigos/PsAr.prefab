@@ -125,7 +125,8 @@ MonoBehaviour:
   vidaMaxima: 50
   vidaAtual: 0
   velocidade: 2
-  danoAoEncostar: 1
+  recompensaATP: 12
+  danoAoEncostar: 10
   tagAlvo: FimDoCaminho
   resistenciaFagocito: 1
   resistenciaEnzimatico: 1

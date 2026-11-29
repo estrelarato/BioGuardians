@@ -42,6 +42,11 @@ public class GerenciadorOndas : MonoBehaviour
     [Tooltip("Arraste o seu Botão de Skip aqui")]
     [SerializeField] private Button botaoSkip;
 
+    [Header("Boss Final (Opcional)")]
+    [Tooltip("Deixe vazio nas fases que não têm Boss.")]
+    [SerializeField] private GameObject prefabBoss;
+    [SerializeField] private float atrasoAntesDoBoss = 3f;
+
     private int indiceOndaAtual = 0;
     private GameManager gameManager;
     private bool pularEspera = false;
@@ -102,6 +107,13 @@ public class GerenciadorOndas : MonoBehaviour
         }
 
         AtualizarUIContagem(0, false);
+
+        // Se esta fase tiver um Boss configurado, spawna ele antes de liberar a vitória
+        if (prefabBoss != null)
+        {
+            yield return new WaitForSeconds(atrasoAntesDoBoss);
+            SpawnarInimigo(prefabBoss);
+        }
 
         if (gameManager != null)
         {

@@ -332,7 +332,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inimigo
   vidaMaxima: 50
   vidaAtual: 0
-  velocidade: 1
+  velocidade: 1.5
+  recompensaATP: 15
   danoAoEncostar: 3
   tagAlvo: FimDoCaminho
   resistenciaFagocito: 1

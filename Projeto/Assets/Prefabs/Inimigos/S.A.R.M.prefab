@@ -37,7 +37,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: -0.97251785, y: -4.314871}
+  m_AnchoredPosition: {x: 0.4, y: 4.3}
   m_SizeDelta: {x: 537.6727, y: 25.7057}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!223 &4606660134654695199
@@ -460,8 +460,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Inimigo
   vidaMaxima: 1000
   vidaAtual: 0
-  velocidade: 3.5
-  danoAoEncostar: 1
+  velocidade: 0.5
+  recompensaATP: 10
+  danoAoEncostar: 100
   tagAlvo: FimDoCaminho
   resistenciaFagocito: 1
   resistenciaEnzimatico: 1
@@ -488,6 +489,9 @@ MonoBehaviour:
   spriteRenderer: {fileID: 823899376331448384}
   corNormal: {r: 1, g: 1, b: 1, a: 1}
   corBiofilme: {r: 1, g: 0.85, b: 0.2, a: 1}
+  corMutada: {r: 0.35, g: 1, b: 0.35, a: 1}
+  resFagocitoMutada: 0.5
+  resEnzimaticoMutada: 1.5
   intervaloBiofilme: 15
   duracaoBiofilme: 5
   resistenciaComBiofilme: 0.1
@@ -497,11 +501,11 @@ MonoBehaviour:
   corNuvemToxica: {r: 0.65, g: 0.15, b: 0.85, a: 0.65}
   duracaoVisualNuvem: 1.2
   ordemCamadaNuvem: 12
-  prefabsInimigosSpawn:
-  - {fileID: 4031656386603330090, guid: e7076698ed6674f45b6cdbbefa3b7ed2, type: 3}
-  quantidadePorSpawn: 3
-  intervaloSpawnInimigos: 10
-  raioEspalhamento: 0.5
+  prefabParasita: {fileID: 4031656386603330090, guid: e7076698ed6674f45b6cdbbefa3b7ed2, type: 3}
+  parasitasPorOnda: 6
+  forcaEstrondo: 4.5
+  duracaoEspalhamento: 0.4
+  corOndaEstrondo: {r: 0.4, g: 1, b: 0.4, a: 0.75}
 --- !u!1 &7234752211126487957
 GameObject:
   m_ObjectHideFlags: 0

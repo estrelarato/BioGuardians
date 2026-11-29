@@ -35,5 +35,14 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Cenas/Fases/GUIad.unity
     guid: daea38f604402fb4db13108e0b97c529
+  - enabled: 1
+    path: Assets/Cenas/Quadrinhos/0-Quadrinho.unity
+    guid: d99157794bc745d4d82dffbee9e5eefa
+  - enabled: 1
+    path: Assets/Cenas/Quadrinhos/1-Quadrinho.unity
+    guid: cdbbb4fe77979f447a8a76de1f119e0d
+  - enabled: 1
+    path: Assets/Cenas/Quadrinhos/2-Quadrinho.unity
+    guid: f4bf8077cd6c6164a90d9e6f366cdd40
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

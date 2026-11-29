@@ -110,14 +110,23 @@ public class AudioManager : MonoBehaviour
 
     // --- Métodos para tocar cada categoria de som ---
 
-    public void TocarMusica(AudioClip musica)
+    public void TocarMusica(AudioClip musica, bool repetir = true)
     {
         if (fonteMusica == null || musica == null) return;
         if (fonteMusica.clip == musica && fonteMusica.isPlaying) return;
 
         fonteMusica.clip = musica;
-        fonteMusica.loop = true;
+        fonteMusica.loop = repetir;
         fonteMusica.Play();
+    }
+
+    public void PararMusica()
+    {
+        if (fonteMusica != null && fonteMusica.isPlaying)
+        {
+            fonteMusica.Stop();
+            fonteMusica.clip = null;
+        }
     }
 
     public void TocarSomUI(AudioClip som)

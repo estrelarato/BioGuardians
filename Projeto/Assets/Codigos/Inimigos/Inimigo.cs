@@ -8,6 +8,9 @@ public class Inimigo : MonoBehaviour
     public float vidaAtual;
     public float velocidade = 3.5f;
 
+    [Header("Recompensa ao Derrotar")]
+    public int recompensaATP = 10;
+
     [Header("Ataque na Base / Fim do Caminho")]
     public int danoAoEncostar = 1;
     public string tagAlvo = "FimDoCaminho";
@@ -165,6 +168,12 @@ public class Inimigo : MonoBehaviour
     {
         if (estaMorto) return;
         estaMorto = true;
+
+        // Entrega o ATP ao jogador assim que o inimigo é derrotado
+        if (GameManager.Instance != null && recompensaATP > 0)
+        {
+            GameManager.Instance.GanharDinheiro(recompensaATP);
+        }
 
         // 1. Interrompe qualquer movimento ou knockback em andamento
         StopAllCoroutines();
