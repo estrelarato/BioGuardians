@@ -14,7 +14,7 @@ public class AudioManager : MonoBehaviour
     public AudioSource fonteInimigos;
     public AudioSource fonteTorres;
 
-    // Propriedades públicas usadas pelo ControleVolumeUI.cs
+    // Propriedades públicas usadas pelo ConectorSlidersAudio.cs
     public float volGeral { get; private set; } = 1f;
     public float volMusica { get; private set; } = 1f;
     public float volTorres { get; private set; } = 1f;
@@ -38,10 +38,8 @@ public class AudioManager : MonoBehaviour
 
         Instancia = this;
         DontDestroyOnLoad(gameObject);
-    }
-
-    void Start()
-    {
+        
+        // Carrega no Awake para garantir que os valores já existam antes da UI abrir
         CarregarVolumesSalvos();
     }
 
@@ -93,6 +91,11 @@ public class AudioManager : MonoBehaviour
         volUI = valor;
         if (mainMixer != null) mainMixer.SetFloat("VolumeUI", ConverterParaDecibeis(valor));
         PlayerPrefs.SetFloat(CHAVE_UI, valor);
+    }
+
+    public void SalvarPreferencias()
+    {
+        PlayerPrefs.Save();
     }
 
     public float GetVolumeSalvo(string canal)

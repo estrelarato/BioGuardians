@@ -12,14 +12,25 @@ public class ConectorSlidersAudio : MonoBehaviour
 
     void OnEnable()
     {
-        if (AudioManager.Instancia == null) return;
+        if (AudioManager.Instancia == null)
+        {
+            Debug.LogWarning("AudioManager não encontrado na cena! Inicie o jogo pela cena principal.");
+            return;
+        }
 
-        // 1. Posiciona os sliders nos valores salvos sem disparar eventos duplicados
         ConfigurarSlider(sliderGeral, "Geral", AudioManager.Instancia.SetVolumeGeral);
         ConfigurarSlider(sliderMusica, "Musica", AudioManager.Instancia.SetVolumeMusica);
         ConfigurarSlider(sliderTorres, "Torres", AudioManager.Instancia.SetVolumeTorres);
         ConfigurarSlider(sliderInimigos, "Inimigos", AudioManager.Instancia.SetVolumeInimigos);
         ConfigurarSlider(sliderUI, "UI", AudioManager.Instancia.SetVolumeUI);
+    }
+
+    void OnDisable()
+    {
+        if (AudioManager.Instancia != null)
+        {
+            AudioManager.Instancia.SalvarPreferencias();
+        }
     }
 
     private void ConfigurarSlider(Slider slider, string nomeCanal, UnityEngine.Events.UnityAction<float> acao)
